@@ -59,7 +59,7 @@ Invoke-IngestionRun -Mode perf -Database fdj -Port 0 -Records {
     while ($true) {
         if ($app.HasExited) { Get-Content $log -Tail 30; throw 'Application exited during ingestion' }
         # The group may not exist yet while the application starts.
-        $rows = docker compose -p $project exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group $group
+        $rows = docker compose -p $project exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --timeout 30000 --describe --group $group
         if ($LASTEXITCODE -eq 0 -and ($rows -match "^\s*$group\s+$topic\s+0\s+$expected\s+$expected\s+0(\s|$)")) { break }
         if ($timer.Elapsed.TotalSeconds -ge (600 + [Math]::Floor($expected / 1000))) {
             throw "Timed out waiting for partition 0 to commit offset $expected"

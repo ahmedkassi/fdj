@@ -47,6 +47,18 @@ class ParticipationConsumerTest {
     }
 
     @Test
+    void shouldNackInvalidecordsWithoutInsertion() {
+        var batchElements = new ArrayList<Participation>();
+        var invalidParticipation = new Participation(null, "player", "draw", Instant.EPOCH, null);
+        batchElements.add(invalidParticipation);
+        poll(batchElements);
+        consume().toCompletableFuture().join();
+        verifyNoInteractions(collection);
+        verify(records.getFirst()).nack(isA(IllegalArgumentException.class));
+        verify(records.getFirst(), never()).ack();
+    }
+
+    @Test
     void shouldAckValidParticipationsGivenInvalidBatchParticipations() {
         var batchElements = new ArrayList<Participation>();
         batchElements.add(null);

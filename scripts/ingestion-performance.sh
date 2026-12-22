@@ -44,7 +44,7 @@ app_pid=$!
 
 # The throttled consumer commits asynchronously. Wait for the entire backlog to be committed.
 deadline=$((SECONDS + 600 + count / 1000))
-until kafka consumer-groups --describe --group "$KAFKA_GROUP" |
+until kafka consumer-groups --timeout 30000 --describe --group "$KAFKA_GROUP" |
     awk -v count="$count" -v topic="$KAFKA_TOPIC" '$2 == topic && $3 == 0 && $4 == count && $5 == count && $6 == 0 { ok=1 } END { exit !ok }'
 do
     kill -0 "$app_pid"

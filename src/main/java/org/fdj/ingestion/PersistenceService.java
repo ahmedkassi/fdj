@@ -30,7 +30,7 @@ public class PersistenceService {
         var failures = new HashMap<Integer, Throwable>();
         for (int i = 0; i < records.size(); i++) {
             var payload = records.get(i).getPayload();
-            if (payload == null) {
+            if (payload == null || !payload.valid()) {
                 failures.put(i, new IllegalArgumentException("Invalid participation payload"));
                 continue;
             }
